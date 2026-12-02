@@ -3,7 +3,6 @@ package outbox_test
 import (
 	"context"
 	"errors"
-	"io"
 	"log/slog"
 	"sync"
 	"testing"
@@ -18,7 +17,7 @@ import (
 
 func TestMain(m *testing.M) { pgtest.Main(m) }
 
-var discardLog = slog.New(slog.NewTextHandler(io.Discard, nil))
+var discardLog = slog.New(slog.DiscardHandler)
 
 func enqueue(t *testing.T, pool *pgxpool.Pool, topic string, payload any) {
 	t.Helper()

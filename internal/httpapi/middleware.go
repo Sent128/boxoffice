@@ -65,7 +65,7 @@ func recoverPanics(log *slog.Logger, next http.Handler) http.Handler {
 			if v == nil {
 				return
 			}
-			if v == http.ErrAbortHandler {
+			if v == http.ErrAbortHandler { //nolint:errorlint // recover returns the exact value passed to panic, never a wrapped one
 				panic(v) // deliberate abort; net/http handles it
 			}
 			log.ErrorContext(r.Context(), "panic serving request", "panic", v, "stack", string(debug.Stack()))

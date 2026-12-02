@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"log/slog"
 	"math/rand/v2"
 	"slices"
@@ -111,7 +110,7 @@ func setup(t *testing.T, seats int) *fixture {
 		MaxSeatsPerHold: 6,
 		ReapBatchSize:   2, // small, so tests cross batch boundaries
 		Now:             f.clock.Now,
-	}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	}, slog.New(slog.DiscardHandler))
 	f.eventID, f.seatIDs = seedEvent(t, pool, seats)
 	return f
 }
@@ -213,8 +212,7 @@ func TestHoldSeats_RushNeverOversells(t *testing.T) {
 		wg.Go(func() {
 			seats := randomSeats(f.seatIDs, 1+rand.IntN(4))
 			h, err := f.svc.HoldSeats(context.Background(), uuid.NewString(), f.eventID, seats)
-			var unavailable *booking.SeatsUnavailableError
-			if errors.As(err, &unavailable) {
+			if _, ok := errors.AsType[*booking.SeatsUnavailableError](err); ok {
 				return
 			}
 			if err != nil {
