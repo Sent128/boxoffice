@@ -32,14 +32,17 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+          # Also cache the dev tools pinned in tools/go.mod.
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
 
-      - name: gofmt
-        run: |
-          unformatted=$(gofmt -l .)
-          if [ -n "$unformatted" ]; then echo "$unformatted"; exit 1; fi
+      # gofmt, goimports, go vet and the linters in .golangci.yml
+      - name: lint
+        run: go tool -modfile=tools/go.mod golangci-lint run
 
-      - name: go vet
-        run: go vet ./...
+      - name: govulncheck
+        run: go tool -modfile=tools/go.mod govulncheck ./...
 
       - name: test
         run: go test -race -count=1 ./...

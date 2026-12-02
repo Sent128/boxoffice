@@ -1,0 +1,13 @@
+{
+  // Lint each package on save with .golangci.yml. Install the version pinned in
+  // tools/go.mod first with `make editor-lint`, or VS Code offers to install
+  // its own default version, which can disagree with CI.
+  "go.lintTool": "golangci-lint-v2",
+  "go.lintOnSave": "package",
+
+  "gopls": {
+    // Put this module's imports in their own group, as goimports does in
+    // .golangci.yml, so saving a file never leaves a lint error behind.
+    "formatting.local": "github.com/Sent128/boxoffice"
+  }
+}

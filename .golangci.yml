@@ -1,0 +1,58 @@
+# golangci-lint v2, pinned in tools/go.mod.
+#   make lint                                       (or)
+#   go tool -modfile=tools/go.mod golangci-lint run
+version: "2"
+
+linters:
+  # errcheck, govet, ineffassign, staticcheck, unused
+  default: standard
+  enable:
+    - bodyclose     # HTTP response bodies that are never closed
+    - durationcheck # multiplying two time.Durations together
+    - errorlint     # == or type assertions on errors that may be wrapped
+    - gocritic      # common bug patterns
+    - gosec         # security problems
+    - misspell
+    - modernize     # newer standard library APIs for the Go version in go.mod
+    - nilerr        # returning nil right after checking err != nil
+    - nilnesserr
+    - noctx         # HTTP requests and listeners without a context
+    - sloglint      # mismatched slog key/value arguments
+    - thelper       # test helpers that forget t.Helper()
+    - unconvert     # conversions to the type a value already has
+    - usestdlibvars # http.MethodPost instead of "POST", and so on
+    - usetesting    # t.Context() and t.TempDir() in tests
+
+  settings:
+    gosec:
+      excludes:
+        - G104 # unchecked errors: errcheck already reports these
+    thelper:
+      # Check that helpers call t.Helper(), not what they name the parameter.
+      test: { name: false }
+      benchmark: { name: false }
+      fuzz: { name: false }
+      tb: { name: false }
+
+  exclusions:
+    presets:
+      - std-error-handling # unchecked Close(), os.RemoveAll() and similar
+    rules:
+      # Tests, the load generator, the fake payment provider and the test
+      # database helper need neither crypto-grade randomness nor contexts.
+      - path: (_test\.go$|^cmd/rush/|^internal/mockpsp/|^internal/pgtest/)
+        linters: [gosec, noctx]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/Sent128/boxoffice
+
+issues:
+  # Show every issue, not only the first few of each kind.
+  max-issues-per-linter: 0
+  max-same-issues: 0
