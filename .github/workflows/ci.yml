@@ -31,7 +31,11 @@ jobs:
 
       - uses: actions/setup-go@v6
         with:
-          go-version-file: go.mod
+          # The latest 1.27 patch release, which the Dockerfile builds with
+          # too. go.mod's `go 1.27.0` is only the minimum, and govulncheck
+          # fails on the standard library of older patch releases.
+          go-version: "1.27"
+          check-latest: true
           # Also cache the dev tools pinned in tools/go.mod.
           cache-dependency-path: |
             go.sum
