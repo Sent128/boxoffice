@@ -51,7 +51,7 @@ func newTestAPI(t *testing.T, opts apiOptions) *testAPI {
 	if opts.ratePerSecond == 0 {
 		opts.ratePerSecond, opts.burst = 1000, 1000 // effectively off
 	}
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	log := slog.New(slog.DiscardHandler)
 	pool := pgtest.NewDB(t)
 
 	// The real mock provider, with a switch to simulate an outage.
@@ -118,6 +118,9 @@ func (a *testAPI) seedEvent() {
 			a.t.Fatal(err)
 		}
 		a.seatIDs = append(a.seatIDs, id)
+	}
+	if err := rows.Err(); err != nil {
+		a.t.Fatal(err)
 	}
 }
 
@@ -438,7 +441,7 @@ func TestAPI_StaleInProgressKeyIsTakenOver(t *testing.T) {
 	a := newTestAPI(t, apiOptions{})
 	body := map[string]any{"event_id": a.eventID, "seat_ids": []int64{a.seatIDs[0]}}
 	bodyJSON, _ := json.Marshal(body)
-	fingerprint := requestFingerprint(httptest.NewRequest("POST", "/v1/holds", nil), bodyJSON)
+	fingerprint := requestFingerprint(httptest.NewRequest(http.MethodPost, "/v1/holds", nil), bodyJSON)
 
 	_, err := a.pool.Exec(context.Background(), `
 		INSERT INTO idempotency_keys (customer_id, key, request_hash, status, locked_at, created_at)
@@ -476,18 +479,18 @@ func TestAPI_Readiness(t *testing.T) {
 	h := NewHandler(Deps{
 		Ready:       func(context.Context) error { return ready },
 		RateLimiter: NewRateLimiter(1, 1),
-		Log:         slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Log:         slog.New(slog.DiscardHandler),
 	})
 
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest("GET", "/readyz", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/readyz", nil))
 	if rec.Code != http.StatusServiceUnavailable {
 		t.Fatalf("draining instance: /readyz = %d, want 503", rec.Code)
 	}
 
 	ready = nil
 	rec = httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest("GET", "/readyz", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/readyz", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("healthy instance: /readyz = %d, want 200", rec.Code)
 	}

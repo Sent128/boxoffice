@@ -75,5 +75,5 @@ func (r Retry) backoff(attempt int) time.Duration {
 	if ceiling <= 0 {
 		return 0
 	}
-	return rand.N(ceiling)
+	return rand.N(ceiling) //nolint:gosec // jitter, not a secret
 }

@@ -252,6 +252,28 @@ The concurrency tests use real goroutines. The tests that depend on time
 (expiry, breaker cooldown, rate limits, outbox backoff) use an injected clock,
 so they run fast and give the same result every time.
 
+## Development tools
+
+The dev tools are pinned in `tools/go.mod`, separate from the service's own
+dependencies, and run with `go tool`. There is nothing to install: each tool
+is built on first use.
+
+| Command | What it does |
+| --- | --- |
+| `make check` | Everything CI runs except the race detector: lint, vulnerabilities, tests |
+| `make lint` | gofmt, goimports, `go vet` and the linters in `.golangci.yml` |
+| `make fmt` | Formats the code and groups imports |
+| `make vuln` | `govulncheck`: known vulnerabilities in code the service actually calls |
+| `make test` | The tests, with a readable summary from `gotestsum` |
+| `make test-watch` | Reruns a package's tests each time one of its files is saved |
+
+Without `make`, run the tool directly, for example
+`go tool -modfile=tools/go.mod golangci-lint run`.
+
+In VS Code, `.vscode/settings.json` runs the same linters on each save. Run
+`make editor-lint` once, and again whenever `tools/go.mod` changes, so the
+editor uses the version CI uses.
+
 ## Project layout
 
 ```text
